@@ -1,0 +1,21 @@
+#!/bin/sh
+# Read a UTF-8 report on stdin. Only a confirmed QQ response counts as success.
+set -u
+base=/etc/serverchan-qq
+case "${1:-send}" in
+  send|check) action=${1:-send};;
+  *) exit 1;;
+esac
+reply=$(curl -q --noproxy '*' --silent --show-error --connect-timeout 5 --max-time 35 \
+    --cacert "$base/server.crt" --cert "$base/router.crt" --key "$base/router.key" \
+    -H 'Content-Type: text/plain; charset=utf-8' --data-binary @- \
+    -w ' %{http_code}' "https://192.0.2.20:19443/$action")
+rc=$?
+if [ "$rc" = 0 ] && [ "$reply" = "ok 200" ]; then
+    logger -t serverchan-qq "$action ok"
+    exit 0
+fi
+# The bridge returns only a status and numeric errors.
+status=$(printf '%s' "$reply" | tr -cd 'a-zA-Z0-9: _-' | cut -c1-64)
+logger -t serverchan-qq -p user.err "$action failed curl=$rc result=$status"
+exit 1

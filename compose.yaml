@@ -1,0 +1,32 @@
+name: router-qq
+services:
+  relay:
+    image: 1panel/deepseek-harness:0.3.0-rc.5
+    pull_policy: never
+    entrypoint: ["/usr/local/bin/node", "/app/relay.mjs"]
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 48
+    mem_limit: 160m
+    ports:
+      - "192.0.2.20:19443:8443"
+    volumes:
+      - ./relay.mjs:/app/relay.mjs:ro
+      - ./outbox.mjs:/app/outbox.mjs:ro
+      - ./status/broker.mjs:/app/broker.mjs:ro
+      - /srv/example/dsh/storages/router-status:/status:rw
+      - ./tls:/tls:ro
+      - /srv/example/dsh/profiles/web:/harness:ro
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/node", "/app/relay.mjs", "--check"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 15s
+    logging:
+      options:
+        max-size: 1m
+        max-file: "2"

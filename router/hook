@@ -1,0 +1,5 @@
+	if [ "$3" = "/etc/serverchan-qq/qqbot.json" ]; then
+		# QQ uses plain text. Keep report data out of eval and shell arguments.
+		printf '%s\n%s\n%s' "$1" "$nowtime" "$2" | /etc/serverchan-qq/send
+		return $?
+	fi

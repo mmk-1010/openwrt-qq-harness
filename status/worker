@@ -1,0 +1,18 @@
+#!/bin/sh
+set -u
+base=/etc/serverchan-qq
+request(){
+    curl -q --silent --fail --noproxy '*' --connect-timeout 4 --max-time "$1" \
+        --cacert "$base/server.crt" --cert "$base/router.crt" --key "$base/router.key" \
+        --data-binary @- "https://192.0.2.20:19443/status/$2"
+}
+while :; do
+    if ! id=$(request 30 wait </dev/null); then sleep 4; continue; fi
+    case "$id" in
+        idle) continue ;;
+        *[!0-9a-f]*|'') sleep 4; continue ;;
+    esac
+    [ "${#id}" = 32 ] || { sleep 4; continue; }
+    # The only possible operation is the fixed, argument-free sample.
+    /etc/router-status/sample | request 6 "$id" >/dev/null || sleep 1
+done

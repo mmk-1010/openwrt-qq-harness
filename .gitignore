@@ -1,0 +1,37 @@
+# Private deployment and locally rendered copies
+/local/
+/tls/
+**/tls/
+**/prior/
+**/node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+*.csr
+recipient.sha256
+*.sock
+*.log
+*.bak
+*.tar*
+*.zip
+__pycache__/
+# Harness, OpenWrt and router backups
+cordis*.yml
+.credentials*
+.dsh/
+.dsh-qqbot/
+serverchan-before-qq-*/
+backup-path
+serverchan.new
+setting.new
+**/sessions/
+**/storages/
+**/profiles/
+**/crontabs/
+**/etc/config/
